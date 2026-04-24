@@ -1,0 +1,175 @@
+name: obsidian
+label: Obsidian
+description: Habitable cyberpunk — warm charcoal canvas, orange fire, cyan data
+
+# ---------------------------------------------------------------------------
+# Palette
+# ---------------------------------------------------------------------------
+# background = canvas (warm charcoal, not jet-black)
+# midground  = primary text color (Hermes maps midground → --color-foreground)
+# Cards derive from midground × 4% into background, then bumped up via
+# colorOverrides.card for a bit more separation.
+palette:
+  background: { hex: "#17191e", alpha: 1 }
+  midground:  { hex: "#e8e6e1", alpha: 1 }
+  foreground: { hex: "#ffffff", alpha: 0 }
+  warmGlow: "rgba(0, 0, 0, 0)"
+  noiseOpacity: 0
+
+# ---------------------------------------------------------------------------
+# Typography — Rubik for body (rounded, friendly), Syne for logo wordmark,
+# JetBrains Mono for code/readouts. Loaded together from Google Fonts.
+# ---------------------------------------------------------------------------
+typography:
+  fontSans: '"Rubik", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
+  fontMono: '"JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace'
+  fontUrl: "https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+  baseSize: "14px"
+  lineHeight: "1.55"
+  letterSpacing: "-0.005em"
+
+# ---------------------------------------------------------------------------
+# Layout — comfortable density, soft 0.875rem radius for a modern feel
+# ---------------------------------------------------------------------------
+layout:
+  radius: "0.875rem"
+  density: comfortable
+
+# ---------------------------------------------------------------------------
+# Color overrides — pin specific shadcn tokens that derive poorly from the
+# three-color palette. Orange is the hero, everything else supports it.
+# ---------------------------------------------------------------------------
+colorOverrides:
+  card: "#20232a"
+  mutedForeground: "color-mix(in oklab, #e8e6e1 72%, transparent)"
+  primary: "#ff7701"
+  primaryForeground: "#17191e"
+  ring: "#ff7701"
+  destructive: "#ff4d5e"
+  success: "#ff7701"
+  warning: "#ffb020"
+
+# ---------------------------------------------------------------------------
+# Component chrome — glass-blur header, kill the default backdrop filler
+# ---------------------------------------------------------------------------
+componentStyles:
+  header:
+    background: "color-mix(in oklab, #17191e 82%, transparent)"
+  backdrop:
+    fillerOpacity: "0"
+
+# ---------------------------------------------------------------------------
+# Custom CSS — raw overrides for everything the structured fields can't reach.
+# Active-nav glow, SVG logo mark, pill recolors, typography unification.
+# ---------------------------------------------------------------------------
+customCSS: |
+  /* Glass header blur */
+  header {
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+  }
+
+  /* Active nav tab: orange text + glowing orange underline bar */
+  [aria-current="page"] {
+    color: var(--color-primary) !important;
+    opacity: 1 !important;
+  }
+  [aria-current="page"] span[aria-hidden]:last-child {
+    background-color: var(--color-primary) !important;
+    height: 2px !important;
+    mix-blend-mode: normal !important;
+    box-shadow: 0 0 10px var(--color-primary), 0 0 20px rgba(255,119,1,0.4);
+  }
+
+  /* Orange text selection */
+  ::selection {
+    background: rgba(255,119,1,0.35);
+    color: #e8e6e1;
+  }
+
+  /* Expose cyan as a theme secondary for direct var(--color-secondary) use */
+  :root {
+    --color-secondary: #00b8cc;
+    --color-secondary-foreground: #0a0b0d;
+  }
+
+  /* Crisp rendering for variable-weight fonts */
+  html, body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Unify typography — replace Mondwest (serif default in other themes)
+     with the sans stack so nav tabs, footer, and small-caps labels match
+     the rest of the dashboard. */
+  .font-mondwest {
+    font-family: var(--theme-font-sans) !important;
+    letter-spacing: 0.08em;
+  }
+
+  /* Logo wordmark — Syne with a custom vector robot mark.
+     Requires App.tsx to have `data-logo="hermes"` on the brand Typography.
+     Without that attribute, this styling simply doesn't apply. */
+  [data-logo="hermes"] {
+    position: relative;
+    display: inline-flex !important;
+    flex-direction: column;
+    font-family: "Syne", var(--theme-font-sans) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.01em !important;
+    text-transform: uppercase;
+    font-size: 0.8rem !important;
+    line-height: 1 !important;
+    padding-left: 28px;
+  }
+  [data-logo="hermes"]::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    transform: translateY(-50%);
+    background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'><circle cx='12' cy='2.5' r='1.35' fill='%23ff7701'/><rect x='11.3' y='3.2' width='1.4' height='2.6' fill='%23ff7701'/><rect x='3' y='5.5' width='18' height='14.5' rx='3' fill='%23ff7701'/><rect x='5.6' y='8.4' width='12.8' height='6.8' rx='1.5' fill='%2317191e'/><circle cx='9.2' cy='11.8' r='1.35' fill='%23ffb066'/><circle cx='14.8' cy='11.8' r='1.35' fill='%23ffb066'/><circle cx='9.2' cy='11.5' r='0.5' fill='%23fff3e0'/><circle cx='14.8' cy='11.5' r='0.5' fill='%23fff3e0'/><rect x='8.5' y='16.8' width='7' height='1.4' rx='0.7' fill='%2317191e'/><rect x='1.3' y='10.2' width='1.7' height='5' rx='0.7' fill='%23ff7701'/><rect x='21' y='10.2' width='1.7' height='5' rx='0.7' fill='%23ff7701'/></svg>");
+    background-size: contain;
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 0 8px rgba(255, 119, 1, 0.35));
+  }
+
+  /* Status pills (LIVE / RUNNING / CONNECTED) — remap Badge variant="success"
+     (which hardcodes emerald) to the cyan accent. */
+  [class*="text-emerald-400"]   { color: #00b8cc !important; }
+  [class*="bg-emerald-950"]     { background-color: color-mix(in oklab, #00b8cc 15%, transparent) !important; }
+  [class*="border-emerald-600"] { border-color: color-mix(in oklab, #00b8cc 35%, transparent) !important; }
+
+  /* Connection/activity icons (Wifi, Activity) stay orange via --color-success.
+     This separates pills (cyan, status-ish) from icons (orange, attention-ish). */
+  .text-success { color: var(--color-success) !important; }
+
+  /* Hide the Strike Freedom Cockpit plugin's header crest — it injects into
+     the header-left slot on every theme and clashes with the Obsidian mark. */
+  header > div > div[style*="padding-left: 12"]:first-child {
+    display: none !important;
+  }
+
+  /* -------------------------------------------------------------------------
+     Status page hero section (optional — requires StatusPage.tsx patch from
+     the companion repo. Without the patch, these classes simply don't exist
+     and the rules no-op.)
+     ------------------------------------------------------------------------- */
+  .hero-eyebrow { color: #00b8cc; }
+  .hero-accent  { color: var(--color-primary); }
+  [data-hero] + * .stat-label,
+  .stat-label {
+    color: #00b8cc;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.72rem;
+  }
+  .stat-value {
+    font-size: 2.25rem !important;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-family: var(--theme-font-sans) !important;
+    font-weight: 700;
+  }
